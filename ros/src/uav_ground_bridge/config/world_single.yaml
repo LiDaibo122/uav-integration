@@ -1,0 +1,18 @@
+# Single-aircraft SITL: use PX4's GPS origin as both the world datum and local origin.
+# Do not reuse the ground station demo's hard-coded geographic origin.
+world:
+  frame_id: world
+  datum:
+    mode: topic
+    topic: /world/datum
+  position: [0.0, 0.0, 0.0]
+  enu_to_world_yaw: 0.0
+vehicles: [uav1]
+vehicle_configs:
+  uav1:
+    enabled: true
+    mode: gps_origin
+    origin_topic: /uav1/mavros/global_position/gp_origin
+    local_origin_frame: uav1/local_origin
+    position_offset: [0.0, 0.0, 0.0]
+    yaw_offset: 0.0

@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>uav_ground_bridge</name>
+  <version>0.1.0</version>
+  <description>Independent ground station gateway for XD: telemetry and single-aircraft SITL command delivery.</description>
+  <maintainer email="355749598+LiDaibo122@users.noreply.github.com">LiDaibo122</maintainer>
+  <license>Proprietary</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <depend>rospy</depend>
+  <depend>std_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>mavros_msgs</depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>std_srvs</exec_depend>
+  <exec_depend>xd_uav_controller</exec_depend>
+  <exec_depend>xd_uav_task_allocate</exec_depend>
+  <exec_depend>geographic_msgs</exec_depend>
+</package>

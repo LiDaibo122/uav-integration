@@ -1,0 +1,12 @@
+<launch>
+  <arg name="config" default="$(find uav_ground_bridge)/config/bridge.yaml" />
+  <arg name="namespace" default="ground_bridge" />
+  <group ns="$(arg namespace)">
+    <node pkg="uav_ground_bridge" type="bridge_node.py" name="bridge" output="screen" required="true">
+      <rosparam command="load" file="$(arg config)" />
+      <remap from="~command" to="command" />
+      <remap from="~result" to="result" />
+      <remap from="~telemetry" to="telemetry" />
+    </node>
+  </group>
+</launch>

@@ -14,9 +14,9 @@
     "use_ground_simulation_origin": false
   },
   "vehicles": [
-    {"id": "FW-01", "namespace": "/uav1", "vehicle_type": "fixedwing"},
-    {"id": "FW-02", "namespace": "/uav2", "vehicle_type": "fixedwing"},
-    {"id": "FW-03", "namespace": "/uav3", "vehicle_type": "fixedwing"}
+    {"id": "uav1", "namespace": "/uav1", "vehicle_type": "fixedwing"},
+    {"id": "uav2", "namespace": "/uav2", "vehicle_type": "fixedwing"},
+    {"id": "uav3", "namespace": "/uav3", "vehicle_type": "fixedwing"}
   ],
   "interfaces": {
     "state": "control_manager/state",
