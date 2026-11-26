@@ -1,0 +1,36 @@
+<launch>
+  <arg name="vehicle" />
+  <arg name="instance" />
+  <arg name="north" />
+  <arg name="gcs_url" />
+  <group ns="$(arg vehicle)">
+    <include file="$(find px4)/launch/single_vehicle_spawn.launch">
+      <arg name="vehicle" value="plane" />
+      <arg name="ID" value="$(arg instance)" />
+      <arg name="y" value="$(arg north)" />
+      <arg name="z" value="0.83" />
+      <arg name="interactive" value="true" />
+      <arg name="mavlink_udp_port" value="$(eval 14560 + arg('instance'))" />
+      <arg name="mavlink_tcp_port" value="$(eval 4560 + arg('instance'))" />
+    </include>
+    <include file="$(find mavros)/launch/px4.launch">
+      <arg name="fcu_url" value="$(eval 'udp://:%d@127.0.0.1:%d' % (14540 + arg('instance'), 14580 + arg('instance')))" />
+      <arg name="gcs_url" value="$(arg gcs_url)" />
+      <arg name="tgt_system" value="$(eval 1 + arg('instance'))" />
+      <arg name="tgt_component" value="1" />
+    </include>
+  </group>
+  <include file="$(find xd_uav_state_estimators)/launch/uav_localization_stack.launch">
+    <arg name="UAV_NAME" value="$(arg vehicle)" />
+    <arg name="tf_config" value="$(find xd_uav_single_tf_manager)/config/fixedwing_single_tf.yaml" />
+  </include>
+  <include file="$(find xd_uav_control_manager)/launch/fixedwing_system.launch">
+    <arg name="UAV_NAME" value="$(arg vehicle)" />
+    <arg name="simple_goal_topic" value="/$(arg vehicle)/move_base_simple/goal" />
+  </include>
+  <include file="$(find xd_uav_planning)/launch/planning.launch">
+    <arg name="UAV_NAME" value="$(arg vehicle)" />
+    <arg name="vehicle_type" value="fixedwing" />
+    <arg name="common_frame" value="world" />
+  </include>
+</launch>

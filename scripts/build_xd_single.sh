@@ -9,7 +9,11 @@ if [[ -d "$integration_root/runs/ros_deps/root/opt/ros/noetic" ]]; then
 fi
 mkdir -p "$workspace/src"
 for package in xd_uav_controller xd_uav_control_manager xd_uav_state_estimators xd_uav_single_tf_manager xd_uav_world_tf_manager xd_uav_track sar_yolo_detector xd_uav_task_execute target_geolocation xd_uav_task_allocate xd_uav_planning uav_ground_bridge; do
-  source_path="$(realpath "$xd_root/src/$package")"
+  if [[ "$package" == uav_ground_bridge ]]; then
+    source_path="$(realpath -e "$integration_root/ros/src/$package")"
+  else
+    source_path="$(realpath -e "$xd_root/src/$package")"
+  fi
   link="$workspace/src/$package"
   if [[ -e "$link" || -L "$link" ]]; then
     [[ "$(readlink -f "$link")" == "$source_path" ]] || { echo "Occupied: $link" >&2; exit 1; }

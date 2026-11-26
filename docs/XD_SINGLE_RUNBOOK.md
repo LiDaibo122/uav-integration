@@ -4,9 +4,10 @@
 
 ## 目录与构建
 
+新环境将 `uav-integration`、`xd-uav-system` 和 `ground_station` 放在同一个父目录。底座从 `versions.lock.json` 的 `xd.upstream` 获取并检出记录的提交，地面站也检出锁定版本。GitHub 仓库 `uav-ground-station` 在本地使用目录名 `ground_station`。
+
 - 自有 ROS 包：`ros/src/uav_ground_bridge`。
-- XD 的 `src/uav_ground_bridge` 是指向上述包的软链接；仅在 XD 的本地 `.git/info/exclude` 中忽略，不提交到上游。
-- 独立构建空间：`runs/xd_single_ws`，源目录软链接指向底座原包。不会全量编译雷达、视觉等无关算法。
+- 独立构建空间为 `runs/xd_single_ws`。构建脚本从相邻的 XD 仓库引用底座包，从本仓库引用桥接包，只编译单机运行所需的节点和消息。底座位于其他目录时，通过 `XD_ROOT` 指定。
 - 缺少的 `vision_msgs`、`tf2_sensor_msgs` 通过 apt 下载二进制包，解压在 `runs/ros_deps`；无需 sudo，不修改 `/opt/ros`。
 - GeographicLib 已安装，但底座 CMake 中把 `CMAKE_MODULE_PATH` 写成了 `CMKAE_MODULE_PATH`。构建脚本传入正确路径绕过，底座源码未改。
 - 固定翼规划包通过消息依赖间接引用检测/跟踪包，因此这些包进入配置及消息生成；本次不启动其检测、跟踪和自动任务分配节点。
@@ -17,12 +18,6 @@
 cd /home/ldb/uav-integration
 bash scripts/prepare_ros_deps.sh
 bash scripts/build_xd_single.sh
-```
-
-本机已建立软链接。新机器需先建立：
-
-```bash
-ln -s /home/ldb/uav-integration/ros/src/uav_ground_bridge /home/ldb/xd-uav-system/src/uav_ground_bridge
 ```
 
 ## 启动与停止

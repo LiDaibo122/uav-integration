@@ -10,8 +10,8 @@
     "repository_name": "uav-ground-station",
     "local_directory": "ground_station",
     "branch": "main",
-    "commit": "011a8ca2cf34d5998377f92489702d84527e47fa"
+    "commit": "cf17fcc86d23cc6841a16df020aafeee9830826e"
   },
-  "status": "single_fixedwing_sitl_verified_ground_qwen_integration_pending",
-  "validation": "2026-11-17: XD source unchanged; single PX4/Gazebo takeoff, 400m planning path REACHED, land_home touchdown and disarm observed; stopping point ~114m from Home; bridge 5 unit tests and isolated ROS smoke passed; Qwen/web integration pending"
+  "status": "single_aircraft_build_and_ground_tests_verified_on_x86_64",
+  "validation": "2026-11-26: single-aircraft catkin build, 6 bridge tests and ground station build and tests passed on x86_64; RK3588S runtime validation pending"
 }

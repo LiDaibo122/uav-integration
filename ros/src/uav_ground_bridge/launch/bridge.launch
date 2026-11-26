@@ -4,6 +4,7 @@
   <group ns="$(arg namespace)">
     <node pkg="uav_ground_bridge" type="bridge_node.py" name="bridge" output="screen" required="true">
       <rosparam command="load" file="$(arg config)" />
+      <rosparam param="xd_interfaces" command="load" file="$(find uav_ground_bridge)/config/xd_interfaces.yaml" />
       <remap from="~command" to="command" />
       <remap from="~result" to="result" />
       <remap from="~telemetry" to="telemetry" />

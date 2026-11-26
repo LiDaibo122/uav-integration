@@ -1,0 +1,8 @@
+# Names are relative to the configured aircraft namespace.
+takeoff: {name: control_manager/takeoff, type: xd_uav_controller/Takeoff, requires: service}
+task_path: {name: planning/task_path, type: nav_msgs/Path, requires: subscriber}
+cancel: {name: planning/cancel, type: xd_uav_task_allocate/CancelPlanning, requires: service}
+land_home: {name: control_manager/land_home, type: std_srvs/Trigger, requires: service}
+planner_status: {name: planning/status, type: xd_uav_task_allocate/PlannerStatus, requires: publisher}
+controller_command: {name: controller/command, type: xd_uav_controller/ControlCommand, requires: publisher}
+control_state: {name: control_manager/state, type: xd_uav_controller/ControlState, requires: publisher}

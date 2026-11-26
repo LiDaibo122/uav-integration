@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "XD SITL bridge result v1",
+  "type": "object",
+  "required": ["schema_version", "phase", "code", "message", "received_at", "executed",
+               "flight_execution_supported", "vehicle_id", "mission_id", "command_id", "action", "goal_id"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "phase": {"enum": ["sent", "accepted", "running", "completed", "cancelled", "failed", "unknown", "rejected"]},
+    "code": {"type": "string"},
+    "message": {"type": "string"},
+    "received_at": {"type": "number"},
+    "updated_at": {"type": "number"},
+    "executed": {"type": "boolean"},
+    "flight_execution_supported": {"type": "boolean"},
+    "vehicle_id": {"$ref": "#/definitions/echo"},
+    "mission_id": {"$ref": "#/definitions/echo"},
+    "command_id": {"$ref": "#/definitions/echo"},
+    "action": {"$ref": "#/definitions/echo"},
+    "goal_id": {"type": ["integer", "null"]},
+    "run_id": {"type": "string"},
+    "telemetry": {"type": "object"}
+  },
+  "definitions": {
+    "echo": {"type": ["string", "null"], "description": "Malformed requests can yield a null correlation field."}
+  }
+}

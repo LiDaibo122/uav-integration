@@ -1,0 +1,10 @@
+# 两端使用同一份配置。下列默认值用于本机四机联调。
+master_uri: http://127.0.0.1:11321
+ground_ip: 127.0.0.1
+xd_ip: 127.0.0.1
+bridge_namespace: /ground_bridge
+vehicles:
+  uav1: /uav1
+  uav2: /uav2
+  uav3: /uav3
+  uav4: /uav4

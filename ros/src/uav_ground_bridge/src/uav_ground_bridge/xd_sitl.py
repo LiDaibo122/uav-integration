@@ -19,7 +19,9 @@ from .core import ProtocolError, finite
 
 
 class SingleAircraft:
-    def __init__(self, cache, publish, journal):
+    def __init__(self, cache, publish, journal, vehicle, interfaces):
+        self.vehicle = vehicle
+        self.endpoints = {key: cache.vehicles[vehicle] + "/" + spec["name"] for key, spec in interfaces.items()}
         self.cache = cache
         self.publish = publish
         self.lock = threading.RLock()
@@ -36,6 +38,8 @@ class SingleAircraft:
         # Restore route ownership after a bridge restart within this simulation.
         for run_id, receipt in self.db.execute('SELECT run_id, receipt FROM commands ORDER BY rowid'):
             row = json.loads(receipt)
+            if row.get("vehicle_id") != vehicle:
+                continue
             if run_id == self.run_id and row['action'] == 'task_path' and row.get('goal_id'):
                 self.goal = row['goal_id']
             if run_id == self.run_id and row['action'] == 'cancel' and row['phase'] == 'completed':
@@ -43,10 +47,10 @@ class SingleAircraft:
             if row['phase'] in ('sent','accepted','running'):
                 row.update(phase='unknown', code='BRIDGE_RESTARTED', message='查询底座状态，原指令不会重发')
                 self.save(row)
-        self.path = rospy.Publisher('/uav1/planning/task_path', FlightPath, queue_size=1)
-        self.sub = rospy.Subscriber('/uav1/planning/status', PlannerStatus, self.status, queue_size=50)
+        self.path = rospy.Publisher(self.endpoints['task_path'], FlightPath, queue_size=1)
+        self.sub = rospy.Subscriber(self.endpoints['planner_status'], PlannerStatus, self.status, queue_size=50)
 
-        self.controller_sub = rospy.Subscriber('/uav1/controller/command', ControlCommand,
+        self.controller_sub = rospy.Subscriber(self.endpoints['controller_command'], ControlCommand,
                                                self.observe_takeoff, queue_size=1)
 
     def observe_takeoff(self, msg):
@@ -87,7 +91,7 @@ class SingleAircraft:
                 raise ProtocolError('BUSY','当前指令尚未完成')
             if self.goal and action in ('task_path','land_home','takeoff'):
                 raise ProtocolError('RELEASE_REQUIRED','请先释放航线 goal_id=%d' % self.goal)
-            state = self.cache.snapshot('uav1')['sources']
+            state = self.cache.snapshot(self.vehicle)['sources']
             def sample(name):
                 if state[name]['stale'] or not state[name]['data']:
                     raise ProtocolError('STALE_STATE','缺少新鲜反馈 '+name)
@@ -150,11 +154,11 @@ class SingleAircraft:
                     self.event(row,'sent','PATH_SENT','已发送，等待 XD 规划器确认')
                 else:
                     if action=='cancel':
-                        response = rospy.ServiceProxy('/uav1/planning/cancel',CancelPlanning)(self.goal,'ground_request')
+                        response = rospy.ServiceProxy(self.endpoints['cancel'],CancelPlanning)(self.goal,'ground_request')
                     elif action=='takeoff':
-                        response = rospy.ServiceProxy('/uav1/control_manager/takeoff',Takeoff)(altitude)
+                        response = rospy.ServiceProxy(self.endpoints['takeoff'],Takeoff)(altitude)
                     else:
-                        response = rospy.ServiceProxy('/uav1/control_manager/land_home',Trigger)()
+                        response = rospy.ServiceProxy(self.endpoints['land_home'],Trigger)()
                     if not response.success:
                         self.event(row,'rejected','XD_REJECTED',response.message)
                         return
@@ -196,7 +200,7 @@ class SingleAircraft:
                 return
             if row['action']=='task_path':
                 return
-            src=self.cache.snapshot('uav1')['sources']
+            src=self.cache.snapshot(self.vehicle)['sources']
             if any(src[k]['stale'] for k in ('state','extended_state','world_odom')):
                 return
             state, phase, odom=(src[k]['data'] for k in ('state','extended_state','world_odom'))

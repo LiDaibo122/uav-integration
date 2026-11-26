@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "XD SITL inspection observations, keyed by observation ID",
+  "type": "object",
+  "additionalProperties": {
+    "type": "object",
+    "required": ["frame", "east", "north", "status", "observed_at", "source", "text"],
+    "properties": {
+      "frame": {"const": "world"},
+      "east": {"type": "number", "description": "metres"},
+      "north": {"type": "number", "description": "metres"},
+      "status": {"enum": ["needs_review", "resolved"]},
+      "observed_at": {"type": "number", "description": "Unix wall-clock seconds"},
+      "source": {"type": "string", "pattern": "\\S"},
+      "text": {"type": "string", "pattern": "\\S"}
+    }
+  }
+}

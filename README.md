@@ -1,5 +1,9 @@
 # UAV Integration · 民用无人机集群联调
 
+当前四机仿真、Wi-Fi 连接参数、Qwen 操作和验收见 [集群巡检联调手册](docs/XD_FLEET_HANDOFF.md)。
+
+双机启动和对接入口见 [XD 双机联调](contracts/XD_DUAL.md)。
+
 本仓库维护地面站与 XD 底座之间的接口约定、独立 ROS 桥接包、联调配置和版本组合。地面站业务和底座功能分别保留在另外两个仓库，不复制或修改底座现有 ROS 包源码。
 
 | GitHub 建议名称 | 本机目录 | 职责 |
@@ -29,4 +33,4 @@
 
 单机状态、起飞、基础航路执行和返航落地已进行一次本机验证，后续再完善地面端接口、Qwen 和多机流程。底座如需推送修改，先建立自己的 Fork；新环境配置和版本升级方式见 GitHub 操作说明。
 
-本仓库配置是接口预留示例，当前服务不会自动读取它。飞机类型、Home、跑道方向、world 原点、TF 和 PX4 参数须在开始联调前由双方确认。
+`config/xd_ros1.example.json` 用于记录预留配置。运行中的双机桥接读取 `ros/src/uav_ground_bridge/config/dual.yaml` 和 `xd_interfaces.yaml`。更换仿真场景时，由双方核对飞机类型、Home、跑道方向、world 原点、TF 和 PX4 参数。

@@ -48,22 +48,35 @@ class BridgeNode:
                 topic = namespace + '/' + topics[source]
                 self.subscribers.append(rospy.Subscriber(
                     topic, message_type, self.on_telemetry, (vehicle, source), queue_size=1))
-        self.executor = None
+        self.executors = {}
+        self.dispatch_lock = threading.Lock()
         if rospy.get_param('~xd_single_commands', False):
-            if vehicles != {'uav1': '/uav1'} or not rospy.get_param('/use_sim_time', False):
-                raise ValueError('Single-aircraft executor requires uav1 and simulation time')
+            expected = {'uav%d' % i: '/uav%d' % i for i in range(1, len(vehicles) + 1)}
+            if not (vehicles == expected and len(vehicles) <= 4 and rospy.get_param('/use_sim_time', False)
+                    and os.environ.get('ROS_MASTER_URI') == 'http://127.0.0.1:11321'):
+                raise ValueError('XD command adapter requires the local fixed-wing SITL scene')
+            for i in range(len(vehicles)):
+                expected_url = 'udp://:%d@127.0.0.1:%d' % (14540+i, 14580+i)
+                if rospy.get_param('/uav%d/mavros/fcu_url' % (i+1), '') != expected_url:
+                    raise ValueError('Expected local SITL MAVROS connection for uav%d' % (i+1))
             from uav_ground_bridge.xd_sitl import SingleAircraft
             journal = os.path.join(os.environ['ROS_HOME'], 'ground_commands.sqlite')
-            self.executor = SingleAircraft(self.cache, self.publish_result, journal)
+            interfaces = rospy.get_param('~xd_interfaces')
+            for vehicle in vehicles:
+                self.executors[vehicle] = SingleAircraft(self.cache, self.publish_result, journal, vehicle, interfaces)
         self.subscribers.append(rospy.Subscriber('~command', String, self.on_command, queue_size=50))
         self.stop = threading.Event()
         rospy.on_shutdown(self.stop.set)
         self.thread = threading.Thread(target=self.publish_loop, daemon=True)
         self.thread.start()
-        rospy.loginfo('uav_ground_bridge: XD single-aircraft commands enabled: %s', bool(self.executor))
+        rospy.loginfo('uav_ground_bridge: XD SITL command vehicles: %s', sorted(self.executors))
+
+    def dispatch(self, command, result):
+        with self.dispatch_lock:
+            self.executors[command['vehicle_id']].dispatch(command, result)
 
     def on_command(self, message):
-        result = self.handler.handle(message.data, self.executor.dispatch if self.executor else None)
+        result = self.handler.handle(message.data, self.dispatch if self.executors else None)
         if result is not None:
             self.publish_result(result)
 
@@ -99,9 +112,9 @@ class BridgeNode:
     def publish_loop(self):
         # Wall time keeps the bridge observable even while Gazebo /clock is paused.
         while not self.stop.is_set() and not rospy.is_shutdown():
-            if self.executor:
-                self.executor.observe()
-            packet = {'schema_version': 1, 'bridge_mode': 'xd_single' if self.executor else 'read_only', 'published_at': time.time(),
+            for executor in self.executors.values():
+                executor.observe()
+            packet = {'schema_version': 1, 'bridge_mode': 'xd_fleet' if len(self.executors) > 2 else 'xd_dual' if len(self.executors) == 2 else 'xd_single' if self.executors else 'read_only', 'published_at': time.time(),
                       'vehicles': [self.cache.snapshot(v) for v in self.cache.vehicles]}
             self.telemetry.publish(String(data=dumps(packet)))
             self.stop.wait(1.0 / self.hz)

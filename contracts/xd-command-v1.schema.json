@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "XD SITL ground command v1",
+  "type": "object",
+  "required": ["schema_version", "command_id", "mission_id", "vehicle_id", "action", "payload", "issued_at", "expires_at"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "command_id": {"$ref": "#/definitions/id"},
+    "mission_id": {"$ref": "#/definitions/id"},
+    "vehicle_id": {"$ref": "#/definitions/id"},
+    "issued_at": {"type": "number", "description": "Unix wall-clock seconds"},
+    "expires_at": {"type": "number", "description": "Later than issued_at and current wall time"},
+    "frame_id": {"type": "string"},
+    "action": {"enum": ["query_state", "takeoff", "task_path", "cancel", "land_home"]},
+    "payload": {"type": "object"}
+  },
+  "definitions": {
+    "id": {"type": "string", "pattern": "\\S", "maxLength": 128},
+    "xyz": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}}
+  },
+  "allOf": [
+    {"if": {"properties": {"action": {"const": "takeoff"}}},
+     "then": {"properties": {"payload": {"required": ["altitude_m"], "properties": {"altitude_m": {"type": "number", "exclusiveMinimum": 0}}}}}},
+    {"if": {"properties": {"action": {"const": "task_path"}}},
+     "then": {"required": ["frame_id"], "properties": {"frame_id": {"const": "world"}, "payload": {"required": ["points_m"], "properties": {"points_m": {"type": "array", "minItems": 2, "maxItems": 10000, "items": {"$ref": "#/definitions/xyz"}}}}}}},
+    {"if": {"properties": {"action": {"const": "cancel"}}},
+     "then": {"properties": {"payload": {"required": ["goal_id"], "properties": {"goal_id": {"type": "integer", "minimum": 1}}}}}}
+  ]
+}

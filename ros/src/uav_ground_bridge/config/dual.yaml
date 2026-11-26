@@ -1,0 +1,11 @@
+vehicles: {uav1: /uav1, uav2: /uav2}
+topics:
+  state: mavros/state
+  extended_state: mavros/extended_state
+  battery: mavros/battery
+  world_odom: state_estimator/main/frames/world/odom
+expected_world_frame: world
+publish_hz: 2.0
+stale_after_sec: 3.0
+max_future_skew_sec: 5.0
+xd_single_commands: true

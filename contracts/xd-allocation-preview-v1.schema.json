@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Ground station civilian inspection allocation preview v1",
+  "description": "Ground station /api/chat draft from xd_allocate. Ordered task IDs per vehicle, positions in shared world ENU metres and wall-clock Unix time.",
+  "type": "object",
+  "required": ["id", "run_id", "created_at", "status", "algorithm", "frame", "height_m", "tasks", "assignments", "unassigned", "excluded_vehicles"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
+    "run_id": {"type": "string", "minLength": 1},
+    "created_at": {"type": "number"},
+    "status": {"const": "preview"},
+    "algorithm": {"const": "CBBA"},
+    "frame": {"const": "world"},
+    "height_m": {"type": "number", "exclusiveMinimum": 0},
+    "tasks": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "east_m", "north_m", "pattern", "priority", "basis"],
+        "properties": {
+          "id": {"type": "string"},
+          "label": {"type": "string"},
+          "east_m": {"type": "number"},
+          "north_m": {"type": "number"},
+          "pattern": {"enum": ["point", "area", "sweep"]},
+          "priority": {"enum": ["low", "normal", "high"]},
+          "basis": {"type": "string"}
+        }
+      }
+    },
+    "assignments": {
+      "type": "object",
+      "additionalProperties": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}
+    },
+    "unassigned": {"type": "object", "additionalProperties": {"type": "string"}},
+    "excluded_vehicles": {"type": "array", "items": {"type": "string"}}
+  }
+}

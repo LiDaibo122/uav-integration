@@ -11,7 +11,7 @@ for ((attempt=0; attempt<90; attempt++)); do
   sleep 1
 done
 if ! bridge_ready; then
-  echo '未等到 uav1 桥接节点，请查看 tmux 的 log 窗口。' >&2
+  echo '未等到 XD 仿真桥接节点，请查看 tmux 的 log 窗口。' >&2
   exit 1
 fi
 if [[ -x "$HOME/.local/bin/ollama-start" ]]; then
